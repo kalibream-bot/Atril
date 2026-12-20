@@ -1,0 +1,226 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidSessionCode(code) {
+      return code is string && code.size() == 6 && code.matches('^[A-Z0-9]{6}$');
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isStringListBounded(val, maxSize) {
+      return val is list &&
+             val.size() <= maxSize &&
+             (val.size() == 0 || val[0] is string);
+    }
+
+    // --- Validation Helpers ---
+    function isValidSong(data, expectedOwner) {
+      return data.userId is string &&
+             data.userId == expectedOwner &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.artist is string && data.artist.size() <= 100 &&
+             data.musicalKey is string && data.musicalKey.size() <= 10 &&
+             data.bpm is int && data.bpm >= 0 && data.bpm <= 300 &&
+             data.rawLyrics is string && data.rawLyrics.size() >= 1 && data.rawLyrics.size() <= 20000 &&
+             data.sectionCount is int && data.sectionCount >= 0 && data.sectionCount <= 100 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidSetlist(data, expectedOwner) {
+      return data.userId is string &&
+             data.userId == expectedOwner &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+             data.dateLabel is string && data.dateLabel.size() <= 40 &&
+             isStringListBounded(data.songIds, 50) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidRecentSession(data, expectedOwner, expectedCode) {
+      return data.userId is string &&
+             data.userId == expectedOwner &&
+             data.sessionCode is string &&
+             data.sessionCode == expectedCode &&
+             isValidSessionCode(data.sessionCode) &&
+             data.sessionTitle is string && data.sessionTitle.size() >= 1 && data.sessionTitle.size() <= 100 &&
+             data.role is string && data.role in ['host', 'viewer'] &&
+             data.hostName is string && data.hostName.size() <= 80 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidLiveSession(data) {
+      return data.hostId is string && data.hostId.size() >= 1 && data.hostId.size() <= 128 &&
+             data.hostName is string && data.hostName.size() <= 80 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+             data.status is string && data.status in ['active', 'ended'] &&
+             data.currentSongIndex is int && data.currentSongIndex >= 0 && data.currentSongIndex <= 50 &&
+             data.totalSongs is int && data.totalSongs >= 0 && data.totalSongs <= 50 &&
+             data.currentSongTitle is string && data.currentSongTitle.size() <= 120 &&
+             data.currentSongArtist is string && data.currentSongArtist.size() <= 100 &&
+             data.currentSongKey is string && data.currentSongKey.size() <= 10 &&
+             data.currentSongBpm is int && data.currentSongBpm >= 0 && data.currentSongBpm <= 300 &&
+             data.currentSongLyrics is string && data.currentSongLyrics.size() <= 20000 &&
+             data.currentSectionIndex is int && data.currentSectionIndex >= 0 && data.currentSectionIndex <= 100 &&
+             data.nextSongTitle is string && data.nextSongTitle.size() <= 120 &&
+             isStringListBounded(data.songTitles, 50) &&
+             data.blackout is bool &&
+             data.showChordsDefault is bool &&
+             data.transposeSteps is int && data.transposeSteps >= -12 && data.transposeSteps <= 12 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // --- User-Scoped Song Library ---
+    match /users/{userId}/songs/{songId} {
+      allow list: if isSignedIn() && request.auth.uid == userId;
+      allow get: if isSignedIn() && isValidId(songId) && request.auth.uid == userId;
+
+      allow create: if isSignedIn() &&
+                       isValidId(songId) &&
+                       request.auth.uid == userId &&
+                       incoming().keys().hasAll(['userId', 'title', 'artist', 'musicalKey', 'bpm', 'rawLyrics', 'sectionCount', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'title', 'artist', 'musicalKey', 'bpm', 'rawLyrics', 'sectionCount', 'createdAt', 'updatedAt']) &&
+                       isValidSong(incoming(), userId);
+
+      allow update: if isSignedIn() &&
+                       isValidId(songId) &&
+                       isValidSong(incoming(), userId) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['title', 'artist', 'musicalKey', 'bpm', 'rawLyrics', 'sectionCount', 'updatedAt']);
+
+      allow delete: if isSignedIn() && isValidId(songId) && request.auth.uid == userId;
+    }
+
+    // --- User-Scoped Setlists ---
+    match /users/{userId}/setlists/{setlistId} {
+      allow list: if isSignedIn() && request.auth.uid == userId;
+      allow get: if isSignedIn() && isValidId(setlistId) && request.auth.uid == userId;
+
+      allow create: if isSignedIn() &&
+                       isValidId(setlistId) &&
+                       request.auth.uid == userId &&
+                       incoming().keys().hasAll(['userId', 'title', 'dateLabel', 'songIds', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'title', 'dateLabel', 'songIds', 'createdAt', 'updatedAt']) &&
+                       isValidSetlist(incoming(), userId);
+
+      allow update: if isSignedIn() &&
+                       isValidId(setlistId) &&
+                       isValidSetlist(incoming(), userId) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['title', 'dateLabel', 'songIds', 'updatedAt']);
+
+      allow delete: if isSignedIn() && isValidId(setlistId) && request.auth.uid == userId;
+    }
+
+    // --- User-Scoped Recent Live Sessions ---
+    match /users/{userId}/recent_sessions/{sessionCode} {
+      allow list: if isSignedIn() && request.auth.uid == userId;
+      allow get: if isSignedIn() && isValidSessionCode(sessionCode) && request.auth.uid == userId;
+
+      allow create: if isSignedIn() &&
+                       isValidSessionCode(sessionCode) &&
+                       request.auth.uid == userId &&
+                       incoming().keys().hasAll(['userId', 'sessionCode', 'sessionTitle', 'role', 'hostName', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'sessionCode', 'sessionTitle', 'role', 'hostName', 'createdAt', 'updatedAt']) &&
+                       isValidRecentSession(incoming(), userId, sessionCode);
+
+      allow update: if isSignedIn() &&
+                       isValidSessionCode(sessionCode) &&
+                       isValidRecentSession(incoming(), userId, sessionCode) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == existing().userId &&
+                       incoming().sessionCode == existing().sessionCode &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['sessionTitle', 'role', 'hostName', 'updatedAt']);
+
+      allow delete: if isSignedIn() && isValidSessionCode(sessionCode) && request.auth.uid == userId;
+    }
+
+    // --- Shared Real-Time Live Projection Rooms ---
+    match /live_sessions/{sessionCode} {
+      // Only host can list their own sessions (client must filter with .whereEqualTo("hostId", uid))
+      allow list: if isSignedIn() && existing().hostId == request.auth.uid;
+
+      // Any signed-in user who knows the exact 6-character code can read/subscribe to the room (no PII stored)
+      allow get: if isSignedIn() && isValidSessionCode(sessionCode);
+
+      allow create: if isSignedIn() &&
+                       isValidSessionCode(sessionCode) &&
+                       incoming().hostId == request.auth.uid &&
+                       incoming().status == 'active' &&
+                       incoming().keys().hasAll([
+                         'hostId', 'hostName', 'title', 'status',
+                         'currentSongIndex', 'totalSongs',
+                         'currentSongTitle', 'currentSongArtist', 'currentSongKey', 'currentSongBpm',
+                         'currentSongLyrics', 'currentSectionIndex', 'nextSongTitle', 'songTitles',
+                         'blackout', 'showChordsDefault', 'transposeSteps', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'hostId', 'hostName', 'title', 'status',
+                         'currentSongIndex', 'totalSongs',
+                         'currentSongTitle', 'currentSongArtist', 'currentSongKey', 'currentSongBpm',
+                         'currentSongLyrics', 'currentSectionIndex', 'nextSongTitle', 'songTitles',
+                         'blackout', 'showChordsDefault', 'transposeSteps', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidLiveSession(incoming());
+
+      // Action-based updates restricted to host while session is active
+      allow update: if isSignedIn() &&
+                       isValidSessionCode(sessionCode) &&
+                       isValidLiveSession(incoming()) &&
+                       existing().hostId == request.auth.uid &&
+                       existing().status == 'active' &&
+                       incoming().hostId == existing().hostId &&
+                       incoming().createdAt == existing().createdAt && (
+                         // Action: Slide / blackout / display control
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'currentSectionIndex', 'blackout', 'showChordsDefault', 'transposeSteps', 'updatedAt'
+                         ]) ||
+                         // Action: Change active song / setlist metadata
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'title', 'currentSongIndex', 'totalSongs',
+                           'currentSongTitle', 'currentSongArtist', 'currentSongKey', 'currentSongBpm',
+                           'currentSongLyrics', 'currentSectionIndex', 'nextSongTitle', 'songTitles',
+                           'transposeSteps', 'blackout', 'updatedAt'
+                         ]) ||
+                         // Action: End live session (terminal state)
+                         (incoming().status == 'ended' &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'blackout', 'updatedAt']))
+                       );
+
+      allow delete: if isSignedIn() && isValidSessionCode(sessionCode) && existing().hostId == request.auth.uid;
+    }
+  }
+}

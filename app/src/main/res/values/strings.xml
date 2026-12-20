@@ -1,0 +1,86 @@
+<resources>
+    <string name="app_name">Atril</string>
+
+    <!-- Auth -->
+    <string name="auth_tagline">Proyecta letras y acordes desde un anfitrión hacia todos los dispositivos en vivo.</string>
+    <string name="auth_sign_in_google">Continuar con Google</string>
+    <string name="auth_signing_in">Conectando…</string>
+    <string name="auth_privacy_note">Tu biblioteca y listas se sincronizan de forma privada con tu cuenta.</string>
+
+    <!-- Navigation -->
+    <string name="nav_live">En vivo</string>
+    <string name="nav_songs">Canciones</string>
+    <string name="nav_setlists">Listas</string>
+    <string name="cd_profile">Perfil de usuario</string>
+    <string name="action_sign_out">Cerrar sesión</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_save">Guardar</string>
+    <string name="action_delete">Eliminar</string>
+    <string name="action_close">Cerrar</string>
+    <string name="action_retry">Reintentar</string>
+    <string name="action_back">Volver</string>
+
+    <!-- Live Hub -->
+    <string name="live_hub_title">Proyección en vivo</string>
+    <string name="live_hub_subtitle">Dirige la letra en escenario o únete como músico</string>
+    <string name="live_host_card_title">Proyectar como anfitrión</string>
+    <string name="live_host_card_desc">Crea una sala con código de 6 caracteres y sincroniza cada estrofa en otros dispositivos.</string>
+    <string name="live_host_start_btn">Crear sala en vivo</string>
+    <string name="live_join_card_title">Unirse a una sesión</string>
+    <string name="live_join_card_desc">Escribe el código que comparte el anfitrión para seguir la letra al instante.</string>
+    <string name="live_join_code_label">Código de sala (6 caracteres)</string>
+    <string name="live_join_btn">Conectar</string>
+    <string name="live_recent_title">Sesiones recientes</string>
+    <string name="live_recent_empty">Aún no tienes sesiones recientes. Crea una sala o únete con un código.</string>
+    <string name="live_badge_host">Anfitrión</string>
+    <string name="live_badge_viewer">Músico</string>
+    <string name="live_active_banner">EN VIVO · Volver al escenario</string>
+
+    <!-- Songs -->
+    <string name="songs_title">Canciones</string>
+    <string name="songs_search_hint">Buscar por título o autor…</string>
+    <string name="songs_add_btn">Nueva canción</string>
+    <string name="songs_empty_title">Tu biblioteca está lista</string>
+    <string name="songs_empty_desc">Agrega canciones con secciones como [Estrofa 1] y [Coro], e incluye acordes entre corchetes como [G] o [Am].</string>
+    <string name="songs_load_samples">Cargar 3 canciones de ejemplo</string>
+    <string name="song_editor_new">Nueva canción</string>
+    <string name="song_editor_edit">Editar canción</string>
+    <string name="song_field_title">Título</string>
+    <string name="song_field_artist">Autor o intérprete (opcional)</string>
+    <string name="song_field_key">Tonalidad</string>
+    <string name="song_field_bpm">BPM</string>
+    <string name="song_field_lyrics">Letra y acordes</string>
+    <string name="song_field_lyrics_hint">Usa [Estrofa 1], [Coro], [Puente] y acordes como [G] o [Em] dentro del verso.</string>
+    <string name="song_project_now">Proyectar ahora</string>
+
+    <!-- Setlists -->
+    <string name="setlists_title">Listas</string>
+    <string name="setlists_add_btn">Nueva lista</string>
+    <string name="setlists_empty_title">Organiza tu repertorio</string>
+    <string name="setlists_empty_desc">Agrupa canciones en orden para un servicio o ensayo y proyéctalas con un solo toque.</string>
+    <string name="setlist_editor_new">Nueva lista</string>
+    <string name="setlist_editor_edit">Editar lista</string>
+    <string name="setlist_field_title">Nombre de la lista</string>
+    <string name="setlist_field_date">Fecha o etiqueta (ej. Domingo 10 AM)</string>
+    <string name="setlist_launch_live">Iniciar proyección</string>
+
+    <!-- Stage -->
+    <string name="stage_live_host">EN VIVO · Anfitrión</string>
+    <string name="stage_live_viewer">EN VIVO · Siguiendo</string>
+    <string name="stage_free_look">Vista libre</string>
+    <string name="stage_follow_host">Volver con anfitrión</string>
+    <string name="stage_ended_title">La sesión finalizó</string>
+    <string name="stage_ended_desc">El anfitrión cerró la proyección en vivo.</string>
+    <string name="stage_blackout_label">En negro</string>
+    <string name="stage_chords_label">Acordes</string>
+    <string name="stage_prev_section">Anterior</string>
+    <string name="stage_next_section">Siguiente</string>
+    <string name="stage_next_prefix">Sigue:</string>
+    <string name="stage_end_session">Finalizar sala</string>
+    <string name="stage_leave_session">Salir</string>
+    <string name="stage_share_code">Compartir código</string>
+    <string name="stage_code_copied">Código copiado</string>
+    <string name="stage_blackout_message">Pantalla en espera</string>
+    <string name="stage_end_confirm_title">¿Finalizar la proyección?</string>
+    <string name="stage_end_confirm_body">Todos los dispositivos conectados dejarán de recibir cambios en esta sala.</string>
+</resources>

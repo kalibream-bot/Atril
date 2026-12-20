@@ -1,0 +1,115 @@
+{
+  "entities": {
+    "Song": {
+      "title": "Song",
+      "description": "Canción con letra y acordes opcionales guardada en la biblioteca privada del usuario.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "UID del propietario." },
+        "title": { "type": "string", "description": "Título de la canción (1-120 caracteres)." },
+        "artist": { "type": "string", "description": "Autor o intérprete (0-100 caracteres)." },
+        "musicalKey": { "type": "string", "description": "Tonalidad original (ej. G, C, Em)." },
+        "bpm": { "type": "integer", "description": "Tempo en pulsos por minuto (0-300)." },
+        "rawLyrics": { "type": "string", "description": "Letra y acordes con etiquetas de sección [Coro], [Estrofa 1], etc." },
+        "sectionCount": { "type": "integer", "description": "Cantidad calculada de secciones (0-100)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Fecha de creación (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Última actualización (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "title", "artist", "musicalKey", "bpm", "rawLyrics", "sectionCount", "createdAt", "updatedAt"]
+    },
+    "Setlist": {
+      "title": "Setlist",
+      "description": "Lista ordenada de canciones preparada para un servicio o ensayo.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "UID del propietario." },
+        "title": { "type": "string", "description": "Nombre de la lista (1-100 caracteres)." },
+        "dateLabel": { "type": "string", "description": "Etiqueta de fecha o evento (0-40 caracteres)." },
+        "songIds": { "type": "array", "description": "IDs ordenados de canciones en la lista (máx. 50)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Fecha de creación (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Última actualización (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "title", "dateLabel", "songIds", "createdAt", "updatedAt"]
+    },
+    "RecentSession": {
+      "title": "RecentSession",
+      "description": "Historial privado de sesiones en vivo creadas o unidas por el usuario.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "UID del propietario." },
+        "sessionCode": { "type": "string", "description": "Código único de 6 caracteres alfanuméricos." },
+        "sessionTitle": { "type": "string", "description": "Nombre de la sesión proyectada (1-100 caracteres)." },
+        "role": { "type": "string", "enum": ["host", "viewer"], "description": "Rol del usuario en la sesión." },
+        "hostName": { "type": "string", "description": "Nombre visible del anfitrión (0-80 caracteres)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Fecha de registro (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Última conexión (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "sessionCode", "sessionTitle", "role", "hostName", "createdAt", "updatedAt"]
+    },
+    "LiveSession": {
+      "title": "LiveSession",
+      "description": "Estado sincronizado en tiempo real de una proyección en vivo dirigida por un anfitrión.",
+      "type": "object",
+      "properties": {
+        "hostId": { "type": "string", "description": "UID del anfitrión." },
+        "hostName": { "type": "string", "description": "Nombre visible del anfitrión (sin email ni PII)." },
+        "title": { "type": "string", "description": "Nombre de la sesión o repertorio." },
+        "status": { "type": "string", "enum": ["active", "ended"], "description": "Estado de la proyección." },
+        "currentSongIndex": { "type": "integer", "description": "Índice de la canción actual (0-50)." },
+        "totalSongs": { "type": "integer", "description": "Total de canciones en la sesión (0-50)." },
+        "currentSongTitle": { "type": "string", "description": "Título de la canción proyectada." },
+        "currentSongArtist": { "type": "string", "description": "Autor o intérprete de la canción proyectada." },
+        "currentSongKey": { "type": "string", "description": "Tonalidad de la canción proyectada." },
+        "currentSongBpm": { "type": "integer", "description": "BPM de la canción proyectada." },
+        "currentSongLyrics": { "type": "string", "description": "Letra y acordes de la canción actual." },
+        "currentSectionIndex": { "type": "integer", "description": "Índice de la sección/diapositiva proyectada." },
+        "nextSongTitle": { "type": "string", "description": "Título de la siguiente canción en la lista." },
+        "songTitles": { "type": "array", "description": "Lista ordenada de títulos en la sesión (máx. 50)." },
+        "blackout": { "type": "boolean", "description": "Si es true, oculta la letra en pantalla negra." },
+        "showChordsDefault": { "type": "boolean", "description": "Preferencia sugerida por el anfitrión para mostrar acordes." },
+        "transposeSteps": { "type": "integer", "description": "Transposición sugerida por el anfitrión (-12 a 12)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Fecha de inicio (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Última sincronización (FieldValue.serverTimestamp())." }
+      },
+      "required": [
+        "hostId",
+        "hostName",
+        "title",
+        "status",
+        "currentSongIndex",
+        "totalSongs",
+        "currentSongTitle",
+        "currentSongArtist",
+        "currentSongKey",
+        "currentSongBpm",
+        "currentSongLyrics",
+        "currentSectionIndex",
+        "nextSongTitle",
+        "songTitles",
+        "blackout",
+        "showChordsDefault",
+        "transposeSteps",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/songs/{songId}": {
+      "schema": { "$ref": "#/entities/Song" },
+      "description": "Canciones privadas del usuario."
+    },
+    "/users/{userId}/setlists/{setlistId}": {
+      "schema": { "$ref": "#/entities/Setlist" },
+      "description": "Listas de canciones privadas del usuario."
+    },
+    "/users/{userId}/recent_sessions/{sessionCode}": {
+      "schema": { "$ref": "#/entities/RecentSession" },
+      "description": "Historial privado de sesiones recientes."
+    },
+    "/live_sessions/{sessionCode}": {
+      "schema": { "$ref": "#/entities/LiveSession" },
+      "description": "Salas de proyección en vivo identificadas por código de 6 caracteres."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Atril",
+  "description": "Proyecta letras y acordes de canciones en tiempo real desde un dispositivo anfitrión hacia otros dispositivos conectados.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
